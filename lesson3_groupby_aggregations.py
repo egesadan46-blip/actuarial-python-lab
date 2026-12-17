@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 
+# Simulate 1000 motor insurance policies across kenyan towns
 np.random.seed(42)
 n = 1000
 
@@ -14,9 +15,12 @@ policies = pd.DataFrame({
       "Total_Claim_KES": np.round(np.random.lognormal(mean = 10.2, sigma=0.7, size=n), 2)
 })
 
+
+# Set claim payout to 0 where no claims were filed
 policies.loc[policies["Claims_Filed"]== 0, "Total_Claim-KES"] = 0
 
 
+#1. Group by City: calculate policy count, tottal premiums, total claims, and Loss Ratio
 city_summary = policies.groupby("City").agg(
      Policy_Count=("Policy_ID", "count"),
      Total_Premium_KES=("Annual_Premium_KES", "sum"),
@@ -29,11 +33,14 @@ city_summary["Loss_Ratio_%"]=((
 city_summary["Claim_Frequency"] = city_summary["Claim_Frequency"].round(4)
 
 
+# Sort by highest Loss Ratio first
 city_summary = city_summary.sort_values(by= "Loss_Ratio_%", ascending=False)
 
 print("--- Portfolio Loss Ratio by City ---")
 print(city_summary)
 
+
+# 2. Multi-column groupby (City + Cover_Type) for granular pricing
 cover_summary = policies.groupby(["City", "Cover_Type"]).agg(
     Policies=("Policy_ID", "count"),
     Avg_Claim_KES=("Total_Claim_KES", "mean")
